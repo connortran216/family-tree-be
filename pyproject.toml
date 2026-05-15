@@ -1,0 +1,41 @@
+[project]
+name = "family-tree-be"
+version = "0.1.0"
+description = "Django backend for a Vietnamese family tree app."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "django>=5.2,<6.0",
+  "django-ninja>=1.4,<2.0",
+  "psycopg[binary]>=3.2,<4.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "coverage>=7.6,<8.0",
+  "ruff>=0.8,<1.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.coverage.run]
+source = ["family_tree"]
+omit = [
+  "family_tree/admin.py",
+  "family_tree/apps.py",
+  "family_tree/migrations/*",
+  "family_tree/tests/*",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 90
+
+[tool.setuptools.packages.find]
+include = ["config*", "family_tree*"]
