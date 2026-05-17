@@ -1,5 +1,3 @@
-from uuid import UUID
-
 from django.http import HttpRequest
 
 from family_tree.auth import require_family_write_access
@@ -20,7 +18,7 @@ from family_tree.views.v1.relationships.schemas import DeleteRelationshipRespons
 )
 def delete_relationship_view(
     request: HttpRequest,
-    relationship_id: UUID,
+    relationship_id: int,
 ) -> DeleteRelationshipResponse:
     relationship = get_relationship_or_404(relationship_id)
     require_family_write_access(request, relationship.family_id)

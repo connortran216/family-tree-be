@@ -1,5 +1,3 @@
-import uuid
-
 from django.core.exceptions import ValidationError
 from django.db import models
 
@@ -17,7 +15,6 @@ class Story(models.Model):
         verbose_name_plural = "stories"
         ordering = ["title"]
 
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
     family = models.ForeignKey(Family, on_delete=models.CASCADE, related_name="stories")

@@ -40,7 +40,7 @@ class SessionAuthApiTests(TestCase):
         self.assertTrue(response_body["authenticated"])
         self.assertEqual(response_body["user"]["username"], "admin")
         self.assertEqual(response_body["user"]["full_name"], "Admin User")
-        self.assertEqual(response_body["user"]["roles"][0]["family_id"], str(self.family.id))
+        self.assertEqual(response_body["user"]["roles"][0]["family_id"], self.family.id)
         self.assertEqual(response_body["user"]["roles"][0]["role"], Role.ADMIN)
 
     def test_login_with_email_sets_session(self):

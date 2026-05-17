@@ -1,5 +1,3 @@
-import uuid
-
 from django.conf import settings
 from django.db import models
 
@@ -19,7 +17,6 @@ class FamilyMemberRole(models.Model):
             models.UniqueConstraint(fields=["family", "user"], name="unique_family_user_role"),
         ]
 
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
     family = models.ForeignKey(Family, on_delete=models.CASCADE, related_name="member_roles")

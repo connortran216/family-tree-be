@@ -1,5 +1,3 @@
-from uuid import UUID
-
 from django.db.models import Q
 from django.http import HttpRequest
 
@@ -20,7 +18,7 @@ from family_tree.views.v1.relationships.schemas import RelationshipSchema
         404: NotFoundResponse,
     },
 )
-def list_relationships(request: HttpRequest, person_id: UUID) -> list[Relationship]:
+def list_relationships(request: HttpRequest, person_id: int) -> list[Relationship]:
     person = get_person_or_404(person_id)
     require_family_write_access(request, person.family_id)
     return list(

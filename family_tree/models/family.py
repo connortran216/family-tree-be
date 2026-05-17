@@ -1,5 +1,3 @@
-import uuid
-
 from django.core.exceptions import ValidationError
 from django.db import models
 
@@ -8,7 +6,6 @@ class Family(models.Model):
     class Meta:
         verbose_name_plural = "families"
 
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
     root_person = models.ForeignKey(

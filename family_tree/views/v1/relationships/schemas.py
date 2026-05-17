@@ -1,5 +1,4 @@
 from datetime import date
-from uuid import UUID
 
 from ninja import ModelSchema, Schema
 
@@ -7,9 +6,9 @@ from family_tree.models import Relationship, RelationshipType
 
 
 class RelationshipCreateInput(Schema):
-    family_id: UUID
-    from_person_id: UUID
-    to_person_id: UUID
+    family_id: int
+    from_person_id: int
+    to_person_id: int
     relationship_type: RelationshipType
     start_date: date | None = None
     end_date: date | None = None
@@ -17,14 +16,14 @@ class RelationshipCreateInput(Schema):
 
 
 class DeleteRelationshipResponse(Schema):
-    id: UUID
+    id: int
     deleted: bool
 
 
 class RelationshipSchema(ModelSchema):
-    family_id: UUID
-    from_person_id: UUID
-    to_person_id: UUID
+    family_id: int
+    from_person_id: int
+    to_person_id: int
 
     class Meta:
         model = Relationship

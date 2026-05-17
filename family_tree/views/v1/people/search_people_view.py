@@ -1,5 +1,3 @@
-from uuid import UUID
-
 from django.db.models import Q
 from django.http import HttpRequest
 
@@ -13,7 +11,7 @@ from family_tree.views.v1.people.schemas import PersonSearchResultSchema
 @people_router.get("/search/id-{family_id}/", response=list[PersonSearchResultSchema])
 def search_people(
     request: HttpRequest,
-    family_id: UUID,
+    family_id: int,
     q: str = "",
     limit: int = 10,
 ) -> list[Person]:

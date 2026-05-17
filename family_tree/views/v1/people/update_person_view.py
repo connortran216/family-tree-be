@@ -1,5 +1,3 @@
-from uuid import UUID
-
 from django.http import HttpRequest
 
 from family_tree.auth import require_family_write_access
@@ -21,7 +19,7 @@ from family_tree.views.v1.people.schemas import PersonSchema, PersonUpdateInput
         404: NotFoundResponse,
     },
 )
-def update_person_view(request: HttpRequest, person_id: UUID, payload: PersonUpdateInput) -> Person:
+def update_person_view(request: HttpRequest, person_id: int, payload: PersonUpdateInput) -> Person:
     person = get_person_or_404(person_id)
     require_family_write_access(request, person.family_id)
     person = update_person(person=person, person_data=schema_dump(payload, exclude_unset=True))

@@ -1,13 +1,11 @@
-from uuid import UUID
-
 from ninja import ModelSchema
 
 from family_tree.models import Story
 
 
 class StorySchema(ModelSchema):
-    family_id: UUID
-    person_id: UUID | None = None
+    family_id: int
+    person_id: int | None = None
 
     class Meta:
         model = Story

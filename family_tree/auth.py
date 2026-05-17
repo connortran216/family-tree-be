@@ -1,5 +1,3 @@
-from uuid import UUID
-
 from django.contrib.auth.models import AnonymousUser
 from django.http import HttpRequest
 from django.middleware.csrf import CsrfViewMiddleware
@@ -24,7 +22,7 @@ def require_authenticated(request: HttpRequest):
     return user
 
 
-def require_family_write_access(request: HttpRequest, family_id: UUID) -> None:
+def require_family_write_access(request: HttpRequest, family_id: int) -> None:
     user = require_authenticated(request)
     if user.is_superuser:
         return

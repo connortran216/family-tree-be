@@ -1,5 +1,3 @@
-from uuid import UUID
-
 from ninja import Schema
 
 
@@ -13,7 +11,7 @@ class SessionLoginInput(Schema):
 
 
 class SessionFamilyRoleSchema(Schema):
-    family_id: UUID
+    family_id: int
     family_name: str
     role: str
 

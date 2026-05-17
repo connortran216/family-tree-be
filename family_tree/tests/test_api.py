@@ -113,10 +113,10 @@ class FamilyTreeApiTests(TestCase):
         )
 
         self.assertEqual(delete_response.status_code, 200)
-        self.assertEqual([person["id"] for person in list_response.json()], [str(self.root.id)])
+        self.assertEqual([person["id"] for person in list_response.json()], [self.root.id])
         self.assertEqual(
             [person["id"] for person in tree_response.json()["people"]],
-            [str(self.root.id)],
+            [self.root.id],
         )
         self.assertEqual(search_response.json(), [])
 

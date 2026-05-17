@@ -1,5 +1,4 @@
 from collections import defaultdict, deque
-from uuid import UUID
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
@@ -26,7 +25,7 @@ def get_family_relationships(family: Family) -> QuerySet[Relationship]:
     )
 
 
-def calculate_generation_map(family: Family) -> dict[UUID, int]:
+def calculate_generation_map(family: Family) -> dict[int, int]:
     """Calculate generation numbers from the family's selected root person.
 
     Generation is intentionally derived from direct parent-child relationships.
@@ -37,7 +36,7 @@ def calculate_generation_map(family: Family) -> dict[UUID, int]:
     if root_person is None:
         return {}
 
-    child_ids_by_parent_id: dict[UUID, list[UUID]] = defaultdict(list)
+    child_ids_by_parent_id: dict[int, list[int]] = defaultdict(list)
     parent_child_relationships = (
         family.relationships.filter(
             relationship_type=RelationshipType.PARENT_CHILD,
@@ -50,8 +49,8 @@ def calculate_generation_map(family: Family) -> dict[UUID, int]:
     for parent_id, child_id in parent_child_relationships:
         child_ids_by_parent_id[parent_id].append(child_id)
 
-    generation_by_person_id: dict[UUID, int] = {root_person.id: 1}
-    queue: deque[UUID] = deque([root_person.id])
+    generation_by_person_id: dict[int, int] = {root_person.id: 1}
+    queue: deque[int] = deque([root_person.id])
 
     while queue:
         parent_id = queue.popleft()
@@ -82,21 +81,21 @@ def build_tree_payload(family: Family) -> dict:
     }
 
 
-def get_person_or_404(person_id: UUID) -> Person:
+def get_person_or_404(person_id: int) -> Person:
     try:
         return Person.objects.select_related("family").get(id=person_id, is_deleted=False)
     except Person.DoesNotExist as exc:
         raise HttpError(404, "Person not found.") from exc
 
 
-def get_family_or_404(family_id: UUID) -> Family:
+def get_family_or_404(family_id: int) -> Family:
     try:
         return Family.objects.select_related("root_person").get(id=family_id)
     except Family.DoesNotExist as exc:
         raise HttpError(404, "Family not found.") from exc
 
 
-def get_relationship_or_404(relationship_id: UUID) -> Relationship:
+def get_relationship_or_404(relationship_id: int) -> Relationship:
     try:
         return Relationship.objects.select_related("family", "from_person", "to_person").get(
             id=relationship_id,
@@ -110,9 +109,9 @@ def get_relationship_or_404(relationship_id: UUID) -> Relationship:
 
 def create_relationship(
     *,
-    family_id: UUID,
-    from_person_id: UUID,
-    to_person_id: UUID,
+    family_id: int,
+    from_person_id: int,
+    to_person_id: int,
     relationship_type: str,
     start_date=None,
     end_date=None,
@@ -147,7 +146,7 @@ def create_relationship(
     return relationship
 
 
-def create_person(*, family_id: UUID, person_data: dict, connection_data: dict | None) -> Person:
+def create_person(*, family_id: int, person_data: dict, connection_data: dict | None) -> Person:
     get_family_or_404(family_id)
     connection_data = connection_data or {}
     related_person_id = connection_data.get("related_person_id")
@@ -182,9 +181,9 @@ def create_person(*, family_id: UUID, person_data: dict, connection_data: dict |
 
 def create_person_connection(
     *,
-    family_id: UUID,
+    family_id: int,
     person: Person,
-    related_person_id: UUID,
+    related_person_id: int,
     relationship_to_related_person: str,
 ) -> Relationship:
     related_person = get_person_or_404(related_person_id)

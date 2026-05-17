@@ -1,5 +1,4 @@
 from datetime import date
-from uuid import UUID
 
 from ninja import ModelSchema, Schema
 
@@ -22,8 +21,8 @@ class PersonBaseInput(Schema):
 
 
 class PersonCreateInput(PersonBaseInput):
-    family_id: UUID
-    related_person_id: UUID | None = None
+    family_id: int
+    related_person_id: int | None = None
     relationship_to_related_person: str | None = None
 
 
@@ -43,12 +42,12 @@ class PersonUpdateInput(Schema):
 
 
 class DeletePersonResponse(Schema):
-    id: UUID
+    id: int
     deleted: bool
 
 
 class PersonSearchResultSchema(Schema):
-    id: UUID
+    id: int
     full_name: str
     display_name: str
     gender: str
@@ -60,7 +59,7 @@ class PersonSearchResultSchema(Schema):
 
 
 class PersonSchema(ModelSchema):
-    family_id: UUID
+    family_id: int
     calculated_generation: int | None = None
 
     class Meta:
