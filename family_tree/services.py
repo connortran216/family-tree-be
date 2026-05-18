@@ -37,14 +37,12 @@ def calculate_generation_map(family: Family) -> dict[int, int]:
         return {}
 
     child_ids_by_parent_id: dict[int, list[int]] = defaultdict(list)
-    parent_child_relationships = (
-        family.relationships.filter(
-            relationship_type=RelationshipType.PARENT_CHILD,
-            is_deleted=False,
-            from_person__is_deleted=False,
-            to_person__is_deleted=False,
-        ).values_list("from_person_id", "to_person_id")
-    )
+    parent_child_relationships = family.relationships.filter(
+        relationship_type=RelationshipType.PARENT_CHILD,
+        is_deleted=False,
+        from_person__is_deleted=False,
+        to_person__is_deleted=False,
+    ).values_list("from_person_id", "to_person_id")
 
     for parent_id, child_id in parent_child_relationships:
         child_ids_by_parent_id[parent_id].append(child_id)

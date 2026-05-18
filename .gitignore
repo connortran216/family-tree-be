@@ -1,11 +1,26 @@
+# Local environment files
 .env
+.env.*
+!.env.example
+
+# Python environments and caches
 .venv/
 __pycache__/
 *.py[cod]
-db.sqlite3
+.mypy_cache/
 .pytest_cache/
 .ruff_cache/
 .coverage
+.coverage.*
+htmlcov/
 *.egg-info/
+
+# Local databases and collected/generated assets
+db.sqlite3
 staticfiles/
 media/
+
+# Logs and runtime files
+*.log
+logs/
+tmp/

@@ -15,4 +15,3 @@ class NotFoundResponse(ErrorResponse):
 
 class ConflictResponse(ErrorResponse):
     pass
-

@@ -22,9 +22,7 @@ def search_people(
     people_query = Person.objects.filter(family=family, is_deleted=False)
     if q:
         people_query = people_query.filter(
-            Q(full_name__icontains=q)
-            | Q(display_name__icontains=q)
-            | Q(branch_name__icontains=q)
+            Q(full_name__icontains=q) | Q(display_name__icontains=q) | Q(branch_name__icontains=q)
         )
 
     people = list(people_query.order_by("full_name")[: min(max(limit, 1), 50)])

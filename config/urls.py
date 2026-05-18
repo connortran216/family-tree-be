@@ -41,6 +41,7 @@ def handle_not_found(request, exc):
 def handle_validation_error(request, exc):
     return api.create_response(request, {"detail": str(exc)}, status=400)
 
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/", api.urls),

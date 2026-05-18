@@ -6,7 +6,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = [
@@ -426,9 +425,7 @@ class Migration(migrations.Migration):
         migrations.AddConstraint(
             model_name="relationship",
             constraint=models.CheckConstraint(
-                condition=models.Q(
-                    ("from_person", models.F("to_person")), _negated=True
-                ),
+                condition=models.Q(("from_person", models.F("to_person")), _negated=True),
                 name="relationship_no_self_reference",
             ),
         ),
