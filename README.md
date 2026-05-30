@@ -88,6 +88,29 @@ make ruff-check
 make run
 ```
 
+## Deployment Pipeline
+
+GitHub Actions runs Ruff, formatting checks, Django checks, migration drift checks, tests, Docker image smoke test, Docker Hub push, and Watchtower deployment on pushes to `main`.
+
+Required repository secrets:
+
+```text
+DOCKERHUB_USERNAME
+DOCKERHUB_TOKEN
+WATCHTOWER_TOKEN
+WATCHTOWER_URL
+```
+
+`WATCHTOWER_IP` is also supported as a fallback for the Horizon-style `http://<ip>:8099/v1/update` endpoint.
+
+The pushed image is:
+
+```text
+<DOCKERHUB_USERNAME>/family-tree-be:latest
+```
+
+The current container command uses Django's built-in server to avoid adding a production dependency without approval. Before real production traffic, add an approved WSGI server such as Gunicorn and switch the Docker command to it.
+
 ## Data Model
 
 The backend stores direct relationships as source of truth:

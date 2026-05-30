@@ -1,0 +1,191 @@
+name: CI + CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: [self-hosted, linux, x64]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Run Ruff
+        run: ruff check .
+
+      - name: Check formatting
+        run: ruff format --check .
+
+  test:
+    name: Test
+    runs-on: [self-hosted, linux, x64]
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: family_tree
+          POSTGRES_USER: family_tree
+          POSTGRES_PASSWORD: family_tree
+        options: >-
+          --health-cmd "pg_isready -U family_tree -d family_tree"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Run Django checks
+        run: python manage.py check
+        env:
+          DJANGO_SECRET_KEY: ci-secret-key
+          DJANGO_DEBUG: "false"
+          DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+          POSTGRES_DB: family_tree
+          POSTGRES_USER: family_tree
+          POSTGRES_PASSWORD: family_tree
+          POSTGRES_HOST: localhost
+          POSTGRES_PORT: "5432"
+
+      - name: Check migration drift
+        run: python manage.py makemigrations --check --dry-run
+        env:
+          DJANGO_SECRET_KEY: ci-secret-key
+          DJANGO_DEBUG: "false"
+          DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+          POSTGRES_DB: family_tree
+          POSTGRES_USER: family_tree
+          POSTGRES_PASSWORD: family_tree
+          POSTGRES_HOST: localhost
+          POSTGRES_PORT: "5432"
+
+      - name: Run tests
+        run: python manage.py test -v 2 --no-input
+        env:
+          DJANGO_SECRET_KEY: ci-secret-key
+          DJANGO_DEBUG: "false"
+          DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+          POSTGRES_DB: family_tree
+          POSTGRES_USER: family_tree
+          POSTGRES_PASSWORD: family_tree
+          POSTGRES_HOST: localhost
+          POSTGRES_PORT: "5432"
+
+  build:
+    name: Build
+    runs-on: [self-hosted, linux, x64]
+    needs: [lint, test]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install .
+
+      - name: Verify package imports
+        run: python manage.py check
+        env:
+          DJANGO_SECRET_KEY: ci-secret-key
+          DJANGO_DEBUG: "false"
+          DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+          POSTGRES_DB: family_tree
+          POSTGRES_USER: family_tree
+          POSTGRES_PASSWORD: family_tree
+          POSTGRES_HOST: localhost
+          POSTGRES_PORT: "5432"
+
+  docker:
+    name: Docker Build & Deploy
+    runs-on: [self-hosted, linux, x64]
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Log in to Docker Hub
+        run: echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login --username "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
+
+      - name: Build Docker Image
+        run: docker build -t family-tree-be:latest .
+
+      - name: Smoke test API container
+        run: |
+          export FAMILY_TREE_BE_IMAGE=family-tree-be:latest
+          export COMPOSE_PROJECT_NAME=ci-family-tree-be
+          trap 'docker compose -f .github/docker-compose.ci.yml down -v --remove-orphans' EXIT
+
+          docker compose -f .github/docker-compose.ci.yml up -d postgres api
+
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/health-check/ >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+
+          docker compose -f .github/docker-compose.ci.yml logs api postgres
+          exit 1
+
+      - name: Push Docker Image
+        run: |
+          docker tag family-tree-be:latest ${{ secrets.DOCKERHUB_USERNAME }}/family-tree-be:latest
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/family-tree-be:latest
+
+      - name: Deploy to private server via Watchtower
+        run: |
+          watchtower_url="${{ secrets.WATCHTOWER_URL }}"
+          if [ -z "$watchtower_url" ]; then
+            watchtower_url="http://${{ secrets.WATCHTOWER_IP }}:8099/v1/update"
+          fi
+
+          curl -X POST "$watchtower_url" \
+            -H "Authorization: Bearer ${{ secrets.WATCHTOWER_TOKEN }}" \
+            --fail --silent --show-error
+
+      - name: Success
+        run: echo "Deployed family-tree-be"

@@ -1,0 +1,11 @@
+.git
+.github
+.coverage
+.env
+.ruff_cache
+.venv
+__pycache__
+*.py[cod]
+media
+.DS_Store
+*.log
